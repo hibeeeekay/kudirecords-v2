@@ -4,7 +4,7 @@ A mobile first web demo of KudiRecords, a bookkeeping product designed for Niger
 Traders snap a photo of their ledger page, confirm AI prepared records, then ask questions in their own language: "Who dey owe me?" They hear answers spoken back in Nigerian Pidgin, Yorùbá, Hausa and Igbo.
 
 Live demo
-Try the demo here: https:kudirecords-v2.vercel.app
+Try the demo here:https://kudirecords-v2.vercel.app/
 
 Features in this demo
 • 📸 Snap your ledger: camera capture on mobile, or choose a photo from the gallery. No typing needed.
