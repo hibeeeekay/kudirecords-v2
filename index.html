@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KudiRecords v2 — Demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #eef3ee; color: #1c2420; }
+  .phone { max-width: 480px; margin: 0 auto; background: #f7faf7; min-height: 100vh; box-shadow: 0 0 24px rgba(0,0,0,.08); }
+  header { background: #0b6b3a; color: #fff; padding: 18px 20px 14px; }
+  header .brand { font-size: 24px; font-weight: 800; letter-spacing: .2px; }
+  header .brand span { color: #ffc53d; }
+  header .sub { font-size: 13px; opacity: .9; margin-top: 2px; }
+  .demo-banner { background: #ffc53d; color: #4a3800; font-size: 12.5px; font-weight: 700; padding: 8px 20px; text-align: center; }
+  section { padding: 16px 20px; }
+  h2 { font-size: 16px; margin-bottom: 10px; color: #0b5130; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .card .label { font-size: 12px; color: #6b7a70; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+  .card .value { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .card .note { font-size: 12px; color: #6b7a70; margin-top: 2px; }
+  .green { color: #0b6b3a; } .red { color: #b3261e; }
+  .debtor { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .debtor .name { font-weight: 700; font-size: 15px; }
+  .debtor .meta { font-size: 12.5px; color: #6b7a70; margin-top: 2px; }
+  .debtor .amt { font-weight: 800; font-size: 16px; text-align: right; }
+  .age { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .age.hot { background: #fdecea; color: #b3261e; }
+  .age.warm { background: #fff4d6; color: #9a6b00; }
+  .age.ok { background: #e6f4ea; color: #0b6b3a; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  .paid-btn { background: #0b6b3a; color: #fff; font-weight: 700; font-size: 13px; padding: 8px 12px; border-radius: 999px; margin-top: 8px; }
+  .lang-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .lang-btn { flex: 1; min-width: 96px; background: #fff; border: 2px solid #cfe3d3; border-radius: 12px; padding: 10px 6px; font-weight: 700; font-size: 14px; color: #0b5130; }
+  .lang-btn.active { background: #0b6b3a; color: #fff; border-color: #0b6b3a; }
+  .mic-btn { width: 100%; background: #ffc53d; color: #4a3800; font-size: 17px; font-weight: 800; padding: 16px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .mic-btn:active { transform: scale(.99); }
+  .voice-status { font-size: 12.5px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; line-height: 1.45; }
+  .voice-status.ok { background: #e6f4ea; color: #0b5130; }
+  .voice-status.warn { background: #fff4d6; color: #6b4e00; }
+  .chips { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .chip { background: #fff; border: 1.5px solid #cfe3d3; border-radius: 12px; padding: 12px 14px; text-align: left; font-size: 15px; font-weight: 600; color: #1c2420; }
+  .chat { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .bubble { max-width: 88%; padding: 12px 14px; border-radius: 16px; font-size: 15px; line-height: 1.45; }
+  .bubble.user { align-self: flex-end; background: #0b6b3a; color: #fff; border-bottom-right-radius: 4px; }
+  .bubble.bot { align-self: flex-start; background: #fff; border: 1px solid #dce8de; border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.05); white-space: pre-line; }
+  .bubble .who { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; opacity: .65; margin-bottom: 3px; }
+  .upload-box { background: #fff; border: 2px dashed #9fc4a8; border-radius: 16px; padding: 18px; text-align: center; }
+  .upload-box p { font-size: 14px; color: #42554a; margin-bottom: 10px; }
+  .upload-btn { display: inline-block; background: #0b6b3a; color: #fff; font-weight: 700; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-size: 15px; }
+  #photoPreview { max-width: 100%; border-radius: 12px; margin-top: 12px; display: none; }
+  .extract-btn { display: none; width: 100%; margin-top: 12px; background: #ffc53d; color: #4a3800; font-weight: 800; font-size: 16px; padding: 14px; border-radius: 12px; }
+  .entry { background: #fff; border-radius: 12px; padding: 12px 14px; margin-top: 8px; font-size: 14.5px; display: flex; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .entry .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .tag.cash { background: #e6f4ea; color: #0b6b3a; } .tag.credit { background: #fff4d6; color: #9a6b00; } .tag.new { background: #e8f0fe; color: #1a56db; }
+  .stmt-btn { width: 100%; background: #0b6b3a; color: #fff; font-weight: 800; font-size: 16px; padding: 15px; border-radius: 14px; }
+  #statement { display: none; margin-top: 14px; background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.06); font-size: 14px; }
+  #statement h3 { text-align: center; font-size: 16px; }
+  #statement .meta { text-align: center; color: #6b7a70; font-size: 12.5px; margin: 4px 0 12px; }
+  #statement table { width: 100%; border-collapse: collapse; }
+  #statement td { padding: 7px 0; border-bottom: 1px solid #eef1ee; }
+  #statement td:last-child { text-align: right; font-weight: 700; }
+  #statement .total td { border-top: 2px solid #0b6b3a; font-weight: 800; }
+  .price-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .price { background: #fff; border-radius: 16px; padding: 16px 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.06); border: 2px solid transparent; }
+  .price.featured { border-color: #0b6b3a; }
+  .price .plan { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: #6b7a70; }
+  .price .amt { font-size: 21px; font-weight: 800; margin: 6px 0 2px; }
+  .price .per { font-size: 12px; color: #6b7a70; }
+  .price .save { font-size: 11.5px; font-weight: 700; color: #0b6b3a; margin-top: 6px; min-height: 28px; }
+  .badge { display: inline-block; background: #ffc53d; color: #4a3800; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; }
+  .form-box { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 12px; }
+  .form-box label { display: block; font-size: 13px; font-weight: 700; color: #42554a; margin: 10px 0 5px; }
+  .form-box label:first-child { margin-top: 0; }
+  .form-box input[type="number"], .form-box input[type="text"], .form-box input[type="date"], .form-box select, .search-input { width: 100%; padding: 13px; border: 1.5px solid #cfe3d3; border-radius: 12px; font-size: 16px; font-family: inherit; background: #fbfdfb; }
+  .form-box input:focus, .search-input:focus { outline: 2px solid #0b6b3a; border-color: #0b6b3a; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cat-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .exp-cat { background: #f0f5f0; border: 2px solid #d7e5da; border-radius: 999px; padding: 9px 13px; font-size: 13.5px; font-weight: 700; color: #42554a; }
+  .exp-cat.active { background: #0b6b3a; color: #fff; border-color: #0b6b3a; }
+  .add-btn { width: 100%; background: #0b6b3a; color: #fff; font-weight: 800; font-size: 16px; padding: 14px; border-radius: 12px; margin-top: 14px; }
+  .add-btn.yellow { background: #ffc53d; color: #4a3800; }
+  .quick-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .quick-btn { background: #fff; border: 2px solid #cfe3d3; border-radius: 12px; padding: 11px 4px; font-weight: 700; font-size: 13px; color: #0b5130; }
+  .prod-card { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.06); border-left: 5px solid #0b6b3a; }
+  .prod-card.low { border-left-color: #b3261e; }
+  .prod-card .pname { font-weight: 800; font-size: 16px; }
+  .prod-card .pmeta { font-size: 12.5px; color: #6b7a70; margin-top: 3px; line-height: 1.5; }
+  .prod-card .prow { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14px; }
+  .prod-actions button { font-size: 12.5px; font-weight: 700; padding: 8px 11px; border-radius: 999px; margin-left: 6px; }
+  .sell-btn { background: #0b6b3a; color: #fff; }
+  .spoilt-btn { background: #fdecea; color: #b3261e; }
+  .alert-box { background: #fdecea; color: #7a1712; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 10px; line-height: 1.5; }
+  .result-box { display: none; border-radius: 14px; padding: 16px; margin-top: 14px; font-size: 15px; line-height: 1.55; }
+  .result-box.ok { background: #e6f4ea; color: #0b5130; display: block; }
+  .result-box.short { background: #fdecea; color: #7a1712; display: block; }
+  .result-box.extra { background: #fff4d6; color: #6b4e00; display: block; }
+  .money-line { display: flex; justify-content: space-between; font-size: 14.5px; padding: 6px 0; border-bottom: 1px solid #eef1ee; }
+  .money-line strong { font-weight: 800; }
+  .take-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 6px; }
+  .take-btn { background: #42554a; color: #fff; font-weight: 700; padding: 0 14px; border-radius: 12px; font-size: 13.5px; }
+  #customDates { display: none; margin-top: 12px; }
+  .reminder-box-card { background: #fff; border: 2px solid #0b6b3a; border-radius: 16px; padding: 16px; margin-top: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .reminder-box-card .r-title { font-weight: 800; font-size: 15px; color: #0b5130; margin-bottom: 8px; }
+  .reminder-box-card .r-text { background: #eef6ef; border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.5; white-space: pre-line; }
+  .reminder-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .wa-btn { display: inline-block; background: #128c4a; color: #fff; font-weight: 800; font-size: 14.5px; padding: 12px 16px; border-radius: 12px; text-decoration: none; }
+  .copy-btn { background: #fff; color: #0b5130; border: 2px solid #0b6b3a; font-weight: 800; font-size: 14.5px; padding: 11px 16px; border-radius: 12px; }
+  .reminder-note { font-size: 12.5px; color: #6b7a70; margin-top: 10px; line-height: 1.45; }
+  footer { padding: 10px 20px 30px; text-align: center; font-size: 12px; color: #82918a; }
+  .hint { font-size: 12.5px; color: #6b7a70; margin-top: 8px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="brand">Kudi<span>Records</span></div>
+    <div class="sub">Mama Nkechi's provision shop · Mile 12, Lagos</div>
+  </header>
+  <div class="demo-banner">DEMO v2 — sample data, built for pilot testing &amp; TEF pitch</div>
+
+  <section>
+    <h2>Today at a glance</h2>
+    <div class="cards">
+      <div class="card"><div class="label">Sales today</div><div class="value green">₦48,500</div><div class="note">23 transactions</div></div>
+      <div class="card"><div class="label">Profit today</div><div class="value" id="todayProfitVal">₦18,300</div><div class="note" id="expenseNote">after ₦6,200 expenses</div></div>
+      <div class="card"><div class="label">People owing you</div><div class="value red" id="oweCount">4</div><div class="note" id="oweTotal">₦55,500 total</div></div>
+      <div class="card"><div class="label">Low stock warning</div><div class="value" style="font-size:17px; padding-top:5px;">Golden Morn ×3</div><div class="note">restock soon</div></div>
+    </div>
+    <button class="mic-btn" id="snapQuick" style="margin-top:12px;">📸 Snap ledger page — no typing!</button>
+    <div class="quick-row">
+      <button class="quick-btn" onclick="document.getElementById('expensesSection').scrollIntoView({behavior:'smooth'})">💸 + Expense</button>
+      <button class="quick-btn" onclick="document.getElementById('stockSection').scrollIntoView({behavior:'smooth'})">📦 My Stock</button>
+      <button class="quick-btn" onclick="document.getElementById('closeSection').scrollIntoView({behavior:'smooth'})">🌙 Close Shop</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Who owes you money?</h2>
+    <div id="debtorList"></div>
+    <div id="reminderBox"></div>
+    <p class="hint">In the real app this list fills itself from your ledger photos. Tap “Mark paid” to see the totals — and the voice answers — update.</p>
+  </section>
+
+  <section>
+    <h2>Ask Kudi — by voice, in your language</h2>
+    <div class="lang-row">
+      <button class="lang-btn" data-lang="pidgin">🇳🇬 Pidgin</button>
+      <button class="lang-btn" data-lang="yoruba">Yorùbá</button>
+      <button class="lang-btn" data-lang="hausa">Hausa</button>
+      <button class="lang-btn" data-lang="igbo">Igbo</button>
+      <button class="lang-btn" data-lang="english">English</button>
+    </div>
+    <button class="mic-btn" id="micBtn">🎤 Tap &amp; ask Kudi</button>
+    <div class="voice-status warn" id="voiceStatus">🔊 Checking which voices your phone has…</div>
+    <p class="hint">Demo: tap a question below (in production you just speak). KudiRecords understands Pidgin, Yorùbá and Hausa — and answers out loud, not only about money: stock, customers, reminders, and help too.</p>
+    <div class="chips" id="chips"></div>
+    <div class="chat" id="chat"></div>
+  </section>
+
+  <section>
+    <h2>Snap your ledger page 📸</h2>
+    <div class="upload-box">
+      <p><strong>No typing.</strong> Just snap your ledger page — KudiRecords reads the handwriting for you, then you confirm before anything saves.</p>
+      <label class="upload-btn" for="snapInput" style="background:#ffc53d; color:#4a3800; margin-right:8px;">📸 Snap with camera</label>
+      <label class="upload-btn" for="photoInput">🖼️ Choose from gallery</label>
+      <input type="file" id="snapInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+      <img id="photoPreview" alt="Ledger page preview">
+      <button class="extract-btn" id="extractBtn">✨ Read my ledger</button>
+      <div id="entries" style="text-align:left;"></div>
+      <p class="hint">Demo mode: sample entries appear so you can see the flow. Production uses AI handwriting reading + your confirmation before anything is saved.</p>
+    </div>
+  </section>
+
+  <section id="expensesSection">
+    <h2>Today's expenses 💸</h2>
+    <p class="hint" style="margin-bottom:12px;">Snap your expense page in the ledger above, or tap here. Big buttons — no long typing. You can also speak it: press the mic in Ask Kudi and say “Transport, 2,000 naira.”</p>
+    <div class="form-box">
+      <label>What did you spend on?</label>
+      <div class="cat-row" id="expCats">
+        <button type="button" class="exp-cat active" data-cat="🚕 Transport">🚕 Transport</button>
+        <button type="button" class="exp-cat" data-cat="⛽ Fuel">⛽ Fuel</button>
+        <button type="button" class="exp-cat" data-cat="🏠 Rent / Levy">🏠 Rent/Levy</button>
+        <button type="button" class="exp-cat" data-cat="🛍️ Packaging">🛍️ Packaging</button>
+        <button type="button" class="exp-cat" data-cat="📱 Data / Airtime">📱 Data</button>
+        <button type="button" class="exp-cat" data-cat="🍲 Staff feeding">🍲 Staff feeding</button>
+        <button type="button" class="exp-cat" data-cat="📦 Other">📦 Other</button>
+      </div>
+      <label>Amount (₦)</label>
+      <input type="number" id="expAmt" placeholder="e.g. 2000" inputmode="numeric">
+      <label>Note (optional)</label>
+      <input type="text" id="expNoteInput" placeholder="e.g. to Mile 12 market">
+      <button type="button" class="add-btn" id="addExpBtn">＋ Add expense</button>
+      <div id="expList" style="margin-top:10px;"></div>
+      <div class="money-line" style="margin-top:8px;"><span>Total expenses today</span><strong id="expTotal">₦6,200</strong></div>
+      <p class="hint">The ₦6,200 already recorded from her ledger page today is included. Expenses you add here reduce today's profit and the expected drawer cash automatically.</p>
+    </div>
+  </section>
+
+  <section id="stockSection">
+    <h2>My products &amp; stock 📦</h2>
+    <p class="hint" style="margin-bottom:12px;">Add a product once when you buy it. The app remembers it forever — name, cost price, selling price, and how many remain. Many products? Use search to find one in a second.</p>
+    <div class="form-box">
+      <label>Product name</label>
+      <input type="text" id="prodName" placeholder="e.g. Golden Morn 1kg">
+      <div class="two-col">
+        <div><label>Quantity bought</label><input type="number" id="prodQty" placeholder="e.g. 27" inputmode="numeric"></div>
+        <div><label>Category</label>
+          <select id="prodCat">
+            <option>Foodstuff</option><option>Provisions</option><option>Drinks</option><option>Cosmetics</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="two-col">
+        <div><label>Cost price each (₦)</label><input type="number" id="prodCost" placeholder="e.g. 750" inputmode="numeric"></div>
+        <div><label>Selling price each (₦)</label><input type="number" id="prodSell" placeholder="e.g. 1000" inputmode="numeric"></div>
+      </div>
+      <button type="button" class="add-btn" id="addStockBtn">＋ Add stock</button>
+      <p class="hint">Tip: you can also snap your purchase receipt — in production the app fills this form for you to confirm.</p>
+    </div>
+    <input type="text" class="search-input" id="prodSearch" placeholder="🔍 Search product… e.g. Milo">
+    <div id="prodAlerts" style="margin-top:12px;"></div>
+    <div id="prodList" style="margin-top:4px;"></div>
+  </section>
+
+  <section id="closeSection">
+    <h2>Count cash &amp; close shop 🌙</h2>
+    <p class="hint" style="margin-bottom:12px;">At night, count the real money in your drawer and type it here. The app compares it with what *should* be there — cash sales plus opening cash, minus expenses. POS money is shown separately because it reaches the bank tomorrow.</p>
+    <div class="form-box">
+      <label>Opening cash this morning (₦) — already filled from yesterday</label>
+      <input type="number" id="openingCash" value="5000" inputmode="numeric">
+      <div class="money-line"><span>Cash sales today</span><strong>₦31,000</strong></div>
+      <div class="money-line"><span>POS sales (coming tomorrow — not in drawer)</span><strong>₦12,500</strong></div>
+      <div class="money-line"><span>Expenses paid in cash</span><strong id="closeExpTotal">₦6,200</strong></div>
+      <div class="money-line"><span>Money taken from shop (personal use)</span><strong id="withdrawTotal">₦0</strong></div>
+      <div class="money-line"><span><strong>Expected cash in drawer</strong></span><strong id="expectedCash" style="color:#0b6b3a;">₦29,800</strong></div>
+      <label>I took money from the shop</label>
+      <div class="take-row">
+        <input type="number" id="withdrawAmt" placeholder="₦ e.g. 3000" inputmode="numeric" style="width:100%; padding:13px; border:1.5px solid #cfe3d3; border-radius:12px; font-size:16px; font-family:inherit; background:#fbfdfb;">
+        <button type="button" class="take-btn" id="takeMoneyBtn">Record it</button>
+      </div>
+      <label>Cash actually counted in drawer (₦)</label>
+      <input type="number" id="actualCash" placeholder="e.g. 29500" inputmode="numeric">
+      <button type="button" class="add-btn yellow" id="closeBtn">🌙 Count cash &amp; close shop</button>
+      <div class="result-box" id="closeResult"></div>
+      <div id="eveningSummary"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Statement for bank or cooperative 📄</h2>
+    <p class="hint" style="margin-bottom:12px;">Available <strong>anytime</strong> — not only every 3 months. Choose a period (or pick your own dates), press generate, and get a neat document you can print or send on WhatsApp. It is built from your confirmed sales records only.</p>
+    <div class="lang-row">
+      <button type="button" class="lang-btn period-btn" data-period="m1">1 month</button>
+      <button type="button" class="lang-btn period-btn active" data-period="m3">3 months</button>
+      <button type="button" class="lang-btn period-btn" data-period="m6">6 months</button>
+      <button type="button" class="lang-btn period-btn" data-period="custom">Own dates</button>
+    </div>
+    <div id="customDates">
+      <div class="form-box" style="margin-bottom:0;">
+        <label>From</label><input type="date" id="startDate" value="2026-07-01">
+        <label>To</label><input type="date" id="endDate" value="2026-09-30">
+      </div>
+    </div>
+    <button class="stmt-btn" id="stmtBtn" style="margin-top:12px;">Generate my statement</button>
+    <div id="statement">
+      <h3>KudiRecords Business Income Statement</h3>
+      <div class="meta">Mama Nkechi Provisions · Mile 12, Lagos<br><span id="stmtPeriod">Last 3 months (Jul – Sep 2026)</span> · From confirmed records</div>
+      <table>
+        <tr><td>Total sales</td><td id="stSales">₦624,000</td></tr>
+        <tr><td>Cash sales</td><td id="stCash">₦492,000</td></tr>
+        <tr><td>Credit sales</td><td id="stCredit">₦132,000</td></tr>
+        <tr><td>Expenses recorded</td><td id="stExp">₦74,200</td></tr>
+        <tr><td>Outstanding debtor balance</td><td id="stmtDebt">₦55,500</td></tr>
+        <tr class="total"><td>Estimated profit</td><td id="stProfit">₦243,900</td></tr>
+      </table>
+      <p class="hint">This is a business income statement generated from the trader's own confirmed records — she presents it herself to a bank or cooperative of her choice. Her data is never sold or shared without her permission.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Simple pricing, like sachet water</h2>
+    <div class="price-row">
+      <div class="price"><div class="plan">Daily</div><div class="amt">₦100</div><div class="per">per day</div><div class="save">Pay only when you trade</div></div>
+      <div class="price"><div class="plan">Weekly</div><div class="amt">₦600</div><div class="per">per week</div><div class="save">7 days for price of 6</div></div>
+      <div class="price featured"><span class="badge">BEST VALUE</span><div class="plan">Monthly</div><div class="amt">₦2,300</div><div class="per">per month</div><div class="save">Save ₦700 every month</div></div>
+    </div>
+    <p class="hint">Less than one forgotten debtor. 3-day free trial on your own book first — no card needed. Cancel anytime; your records are always yours to download.</p>
+  </section>
+
+  <footer>KudiRecords v2 demo · Prototype built Dec 2026 · Production build with subscriptions, real AI reading &amp; voice in Pidgin/Yorùbá/Hausa next.</footer>
+</div>
+
+<script>
+  const fmt = n => '₦' + n.toLocaleString('en-NG');
+  // Natural way traders speak amounts — used for voice so it doesn't drone on about money figures
+  const sayAmt = n => {
+    const k = Math.floor(n / 1000), r = n % 1000;
+    if (r === 0) return k + ' thousand naira';
+    return k + ' thousand, ' + r + ' naira';
+  };
+
+  // ---------- Sample data ----------
+  const today = { sales: 48500, expenses: 6200, cogs: 24000, customers: 23 };
+  today.profit = today.sales - today.cogs - today.expenses;
+  let debtors = [
+    { name: 'Chinedu Okafor', amount: 8000, days: 19, item: 'rice and oil', phone: '2348000000001' },
+    { name: 'Musa Bello', amount: 20000, days: 12, item: 'Golden Morn carton', phone: '2348000000002' },
+    { name: 'Aunty Shade', amount: 12500, days: 6, item: 'milk and sugar', phone: '2348000000003' },
+    { name: 'Fatima Sule', amount: 15000, days: 3, item: 'pasta and tin tomatoes', phone: '2348000000004' },
+  ];
+
+  const totalDebt = () => debtors.reduce((s, d) => s + d.amount, 0);
+  const topDebtor = () => debtors.reduce((a, d) => (!a || d.amount > a.amount) ? d : a, null);
+  const longestDebtor = () => debtors.reduce((a, d) => (!a || d.days > a.days) ? d : a, null);
+  const firstName = n => n.split(' ')[0];
+
+  function ageInfo(days) {
+    if (days >= 14) return { cls: 'hot', label: days + ' days — follow up!' };
+    if (days >= 7) return { cls: 'warm', label: days + ' days' };
+    return { cls: 'ok', label: days + ' days' };
+  }
+
+  function renderDebtors() {
+    const list = document.getElementById('debtorList');
+    if (!debtors.length) {
+      list.innerHTML = '<div class="debtor"><div><div class="name">🎉 Nobody owes you</div><div class="meta">All credit don clear. Well done!</div></div></div>';
+    } else {
+      list.innerHTML = debtors.map((d, i) => {
+        const a = ageInfo(d.days);
+        return `<div class="debtor">
+          <div>
+            <div class="name">${d.name} <span class="age ${a.cls}">${a.label}</span></div>
+            <div class="meta">${d.item}</div>
+            <button class="paid-btn" onclick="markPaid(${i})">✓ Mark paid</button>
+            <button class="paid-btn" style="background:#ffc53d; color:#4a3800; margin-left:6px;" onclick="remindDebtor(${i})">💬 WhatsApp reminder</button>
+          </div>
+          <div class="amt">${fmt(d.amount)}</div>
+        </div>`;
+      }).join('');
+    }
+    document.getElementById('oweCount').textContent = debtors.length;
+    document.getElementById('oweTotal').textContent = fmt(totalDebt()) + ' total';
+    document.getElementById('stmtDebt').textContent = fmt(totalDebt());
+  }
+
+  function markPaid(i) {
+    const d = debtors[i];
+    debtors.splice(i, 1);
+    renderDebtors();
+    // Visual feedback is enough: the card leaves the list and totals update.
+  }
+
+  let currentReminderText = '';
+  function remindDebtor(i) {
+    const d = debtors[i];
+    if (!d) return;
+    const first = firstName(d.name);
+    const drafts = {
+      pidgin: `Good afternoon ${first}, na Mama Nkechi be this, from Mile 12. Abeg, you still owe ${sayAmt(d.amount)} for ${d.item}. Thank you as you pay am.`,
+      yoruba: `Ẹ n lẹ́ ${first}, Mama Nkechi ni láti Mile 12. Jọ̀wọ́, o ṣì ní owó ${sayAmt(d.amount)} fún ${d.item}. Ó ṣé jù.`,
+      hausa: `Sannu ${first}, Mama Nkechi ce, daga Mile 12. Don Allah, kana bin kuɗi ${sayAmt(d.amount)} na ${d.item}. Na gode idan ka biya.`,
+      igbo: `Nnọọ ${first}, Mama Nkechi ka m, si Mile 12. Biko, ị ka na eji ${sayAmt(d.amount)} maka ${d.item}. Daalu.`,
+      english: `Good afternoon ${first}, this is Mama Nkechi, from Mile 12. Please kindly remember you still owe ${sayAmt(d.amount)} for ${d.item}. Thank you.`
+    };
+    const text = drafts[currentLang] || drafts.pidgin;
+    currentReminderText = text;
+    const waUrl = d.phone ? `https://wa.me/${d.phone}?text=${encodeURIComponent(text)}` : '';
+    const box = document.getElementById('reminderBox');
+    box.innerHTML = `
+      <div class="reminder-box-card">
+        <div class="r-title">💬 Reminder for ${d.name}</div>
+        <div class="r-text">"${text}"</div>
+        <div class="reminder-actions">
+          ${waUrl ? `<a class="wa-btn" href="${waUrl}" target="_blank" rel="noopener">Open WhatsApp</a>` : ''}
+          <button type="button" class="copy-btn" id="copyReminderBtn" onclick="copyReminder()">Copy message</button>
+        </div>
+        <div class="reminder-note">Demo numbers are fake examples, so WhatsApp will refuse them here. In the real app this button uses the customer's real number and opens her chat with this message ready — you press send yourself. The preview inside Arena cannot open new windows; test the link on the live (GitHub/Vercel) demo or the downloaded file.</div>
+      </div>`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function copyReminder() {
+    const btn = document.getElementById('copyReminderBtn');
+    const done = () => { if (btn) btn.textContent = '✓ Copied!'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(currentReminderText).then(done).catch(() => fallbackCopy(done));
+    } else {
+      fallbackCopy(done);
+    }
+  }
+  function fallbackCopy(done) {
+    const ta = document.createElement('textarea');
+    ta.value = currentReminderText;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+
+  // ---------- Voice handling: find the best REAL voice on this device ----------
+  let voices = [];
+  function loadVoices() {
+    voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    updateVoiceStatus();
+  }
+  if (window.speechSynthesis) {
+    // NOTE: do not call loadVoices() here — LANGS/currentLang are declared further
+    // down and calling now crashes the whole script (temporal dead zone).
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    setTimeout(loadVoices, 800);
+  }
+
+  function pickVoice(langKey) {
+    if (!voices.length) return null;
+    const base = { pidgin: 'en', english: 'en', yoruba: 'yo', hausa: 'ha', igbo: 'ig' }[langKey];
+    const exactCode = { pidgin: 'en-NG', english: 'en-NG', yoruba: 'yo-NG', hausa: 'ha-NG', igbo: 'ig-NG' }[langKey];
+    let v = voices.find(v => v.lang && v.lang.toLowerCase() === exactCode.toLowerCase());
+    if (!v && langKey === 'pidgin') v = voices.find(v => /nigeria/i.test(v.name)) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    if (!v) v = voices.find(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(base));
+    return v || null;
+  }
+
+  function updateVoiceStatus() {
+    const el = document.getElementById('voiceStatus');
+    const L = LANGS[currentLang];
+    const v = pickVoice(currentLang);
+    const nativeInstalled = v && (currentLang === 'pidgin' || currentLang === 'english' || v.lang.toLowerCase().startsWith({ yoruba: 'yo', hausa: 'ha', igbo: 'ig' }[currentLang] || 'xx'));
+    if (v && nativeInstalled) {
+      el.className = 'voice-status ok';
+      el.innerHTML = `🔊 <strong>Voice ready:</strong> ${v.name} (${v.lang}) — this phone can speak ${L.name} properly.`;
+    } else {
+      el.className = 'voice-status warn';
+      el.innerHTML = `⚠️ This phone has no ${L.name} voice installed, so the demo voice will sound foreign. <strong>The real KudiRecords app carries its own Pidgin, Yorùbá and Hausa voices</strong>, so it will sound right on any phone.`;
+    }
+  }
+
+  function speechText(text, langKey, hasNative) {
+    let t = text.replace(/₦/g, '').replace(/,/g, ' ');
+    if (!hasNative && (langKey === 'yoruba' || langKey === 'hausa' || langKey === 'igbo')) {
+      // A foreign voice mispronounces tone marks badly — plain letters are clearer than wrong tones
+      t = t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ẹ/g, 'e').replace(/ọ/g, 'o').replace(/ṣ/g, 's').replace(/ị/g, 'i').replace(/ụ/g, 'u').replace(/ṅ/g, 'n');
+    }
+    return t;
+  }
+
+  function speak(text, langKey) {
+    if (!window.speechSynthesis) return;
+    const L = LANGS[langKey];
+    const v = pickVoice(langKey);
+    const hasNative = !!(v && (langKey === 'pidgin' || langKey === 'english' || v.lang.toLowerCase().startsWith({ yoruba: 'yo', hausa: 'ha', igbo: 'ig' }[langKey] || 'xx')));
+    const u = new SpeechSynthesisUtterance(speechText(text, langKey, hasNative));
+    if (v) { u.voice = v; u.lang = v.lang; }
+    else { u.lang = L.code; }
+    u.rate = 0.95;
+    try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) {}
+  }
+
+  // ---------- Languages & answers (short, natural, not only about money) ----------
+  const LANGS = {
+    pidgin: { code: 'en-NG', name: 'Pidgin', questions: {
+      help: 'Kudi, wetin you fit do for me?',
+      owe: 'Who dey owe me?',
+      stock: 'Wetin don dey finish for my shop?',
+      customers: 'How many customers I serve today?',
+      reminder: 'Write reminder for my biggest debtor',
+      sales: 'How much I sell today?',
+      profit: 'How much be my profit today?',
+      longest: 'Who don owe me longest?',
+      best: 'Wetin sell pass today?',
+    }, answers: {
+      help: () => 'I fit tell you who owe you, wetin don dey finish for shop, how many customers you serve today, and I fit write debtor reminder for you. Just ask me.',
+      owe: () => debtors.length ? topDebtor() ? `Na ${topDebtor().name} owe pass — ${sayAmt(topDebtor().amount)}, ${topDebtor().days} days now. ${debtors.length} people dey your book.` : '' : 'Nobody owe you again. Every credit don clear!',
+      stock: () => 'Golden Morn don remain only 3 o. Peak Milk remain 9. Restock Golden Morn first — na im dey sell pass.',
+      customers: () => `${today.customers} customers you serve today. Golden Morn na wetin dem rush pass.`,
+      reminder: () => debtors.length ? `Your message for ${firstName(topDebtor().name)} don ready:\n“Good afternoon ${firstName(topDebtor().name)}, na Mama Nkechi be this, from Mile 12. Abeg, you still owe ${sayAmt(topDebtor().amount)} for ${topDebtor().item}. Thank you as you pay am.”` : 'Nobody to remind — everybody don pay finish!',
+      sales: () => `Today you sell about ${sayAmt(today.sales)}.`,
+      profit: () => `Your profit today na about ${sayAmt(today.profit)}.`,
+      longest: () => debtors.length ? `${longestDebtor().name} don owe longest — ${sayAmt(longestDebtor().amount)}, ${longestDebtor().days} days now.` : 'Nobody dey owe you right now.',
+      best: () => 'Golden Morn sell pass today — 24 pieces. Na your star product be that.',
+    }},
+    yoruba: { code: 'yo-NG', name: 'Yorùbá', questions: {
+      help: 'Kudi, nnkan wo ni o le ṣe fún mi?',
+      owe: 'Ta lo jẹ mí ní owó?',
+      stock: 'Ohun wo ni ó ti fẹ́ tán níṣọ́ mi?',
+      customers: 'Ẹló ni oníbàárà tí mo sin lónìí?',
+      reminder: 'Kọ ìrántí gbèsè sílẹ̀ fún ẹni tí ó jẹ mí jùlọ',
+      sales: 'Ẹló ni mo tà lónìí?',
+      profit: 'Ẹló ni èrè mi lónìí?',
+      longest: 'Ta lo ti jẹ mí ní owó pẹ́ jù?',
+      best: 'Kini ó tà jù lónìí?',
+    }, answers: {
+      help: () => 'Mo le sọ ẹni tí ó jẹ mí ní owó, ohun tí ó ti fẹ́ tán níṣọ́, iye oníbàárà tí o sin lónìí, kí n sì kọ ìrántí gbèsè sílẹ̀ fún ọ. Béèrè lọ́wọ́ mi.',
+      owe: () => debtors.length ? `${topDebtor().name} ni ó jẹ mí ní owó jùlọ — ${sayAmt(topDebtor().amount)}, ọjọ́ ${topDebtor().days} ni. Ènìyàn ${debtors.length} ni ó wà nínú ìwé rẹ.` : 'Kò sí ẹni tí ó ṣì ní owó rẹ mọ́. Gbogbo rẹ ti tán!',
+      stock: () => 'Golden Morn ṣì ní 3 nìkan. Peak Milk ṣì ní 9. Kó Golden Morn sílẹ̀ ní akọ́kọ́ — òun ni ó ń tà jù.',
+      customers: () => `Oníbàárà ${today.customers} ni o sin lónìí. Golden Morn ni wọ́n yára jùlọ.`,
+      reminder: () => debtors.length ? `Ìránṣẹ́ rẹ fún ${firstName(topDebtor().name)} ti ṣetán:\n“Ẹ n lẹ́ ${firstName(topDebtor().name)}, Mama Nkechi ni láti Mile 12. Jọ̀wọ́, o ṣì ní owó ${sayAmt(topDebtor().amount)} fún ${topDebtor().item}. Ó ṣé.”` : 'Kò sí ẹni tí a ó rántí — gbogbo ènìyàn ti san tán!',
+      sales: () => `Lónìí o tà tó ${sayAmt(today.sales)}.`,
+      profit: () => `Èrè rẹ lónìí tó ${sayAmt(today.profit)}.`,
+      longest: () => debtors.length ? `${longestDebtor().name} ni ó ti jẹ mí ní owó pẹ́ jù — ${sayAmt(longestDebtor().amount)}, ọjọ́ ${longestDebtor().days} ni.` : 'Kò sí ẹni tí ó ní owó rẹ lọ́wọ́lọ́wọ́.',
+      best: () => 'Golden Morn ni ó tà jù lónìí — ẹ̀yà 24. Ó dára gan.',
+    }},
+    hausa: { code: 'ha-NG', name: 'Hausa', questions: {
+      help: 'Kudi, menene zaka iya yi min?',
+      owe: 'Wane ne yake bin ni bashi?',
+      stock: 'Menene ya kusa kare a shagona?',
+      customers: 'Abokan ciniki nawa na yi hidima yau?',
+      reminder: 'Rubuta tunatarwar bashi ga wanda yake bin ni mafi girma',
+      sales: 'Nawa na sayar yau?',
+      profit: 'Nawa ne ribana yau?',
+      longest: 'Wane ne ya dade yana bin ni?',
+      best: 'Menene ya fi sayarwa yau?',
+    }, answers: {
+      help: () => 'Zan iya faɗa maka wanda yake bin ka bashi, abin da ya kusa kare a shago, yawan abokan ciniki yau, kuma zan iya rubuta tunatarwar bashi a gare ka. Tambaye ni.',
+      owe: () => debtors.length ? `${topDebtor().name} ne yake bin ka mafi girma — ${sayAmt(topDebtor().amount)}, tun kwanaki ${topDebtor().days}. Mutane ${debtors.length} suna cikin littafinka.` : 'Babu wanda yake bin ka bashi yanzu. Komai ya ƙare!',
+      stock: () => 'Golden Morn ya rage 3 kawai. Peak Milk ya rage 9. Ka sake ɗaukar Golden Morn da farko — ita ce ta fi sayarwa.',
+      customers: () => `Abokan ciniki ${today.customers} ka yi wa hidima yau. Golden Morn ce suka fi nema.`,
+      reminder: () => debtors.length ? `Saƙonka ga ${firstName(topDebtor().name)} ya shirya:\n“Sannu ${firstName(topDebtor().name)}, Mama Nkechi ce, daga Mile 12. Don Allah, kana bin kuɗi ${sayAmt(topDebtor().amount)} na ${topDebtor().item}. Na gode idan ka biya.”` : 'Babu wanda za a tunatar — kowa ya biya!',
+      sales: () => `Yau ka sayar da kusan ${sayAmt(today.sales)}.`,
+      profit: () => `Ribarka yau kimanin ${sayAmt(today.profit)} ce.`,
+      longest: () => debtors.length ? `${longestDebtor().name} ne ya fi dade yana bin ka — ${sayAmt(longestDebtor().amount)}, tun kwanaki ${longestDebtor().days}.` : 'Babu wanda yake bin ka bashi a yanzu.',
+      best: () => 'Golden Morn ce ta fi sayarwa yau — guda 24.',
+    }},
+    igbo: { code: 'ig-NG', name: 'Igbo', questions: {
+      help: 'Kudi, gịnị ka ị nwere ike ime m?',
+      owe: 'Onye ji m ụgwọ?',
+      stock: 'Kedu ihe fọdụrụ n\'ụlọ ahịa m?',
+      customers: 'Ọle ndị ahịa ka ị jere ozi taa?',
+      reminder: 'Dee ozi ncheta maka onye ji m ụgwọ karịa',
+      sales: 'Ego ole ka m ere taa?',
+      profit: 'Ego ole bụ uru m taa?',
+      longest: 'Onye ji m ụgwọ ogologo oge?',
+      best: 'Gịnị rere ọsọ ọsọ taa?',
+    }, answers: {
+      help: () => 'Enwere m ike ịgwa gị onye ji gị ụgwọ, ihe fọdụrụ n\'ụlọ ahịa gị, ole ndị ahịa ị jere ozi taa, ma dee ozi ncheta ụgwọ maka gị. Jụọ m ajụjụ ọ bụla.',
+      owe: () => debtors.length ? `${topDebtor().name} bụ onye ji gị ụgwọ karịa — ${sayAmt(topDebtor().amount)}, ụbọchị ${topDebtor().days} ugbua. Ndị mmadụ ${debtors.length} ka dị n\'akwụkwọ gị.` : 'Ọ dịghị onye ji gị ụgwọ ọzọ. Ihe niile agaala!',
+      stock: () => 'Golden Morn fọdụrụ nanị 3. Peak Milk fọdụrụ 9. Bịara Golden Morn ọzọ nke mbụ — ọ bụ ya na-ere ọsọ ọsọ.',
+      customers: () => `Ndị ahịa ${today.customers} ka ị jere ozi taa. Golden Morn ka ha rịọrọ ọtụtụ.`,
+      reminder: () => debtors.length ? `Ozi gị maka ${firstName(topDebtor().name)} dị njikere:\n“Nnọọ ${firstName(topDebtor().name)}, Mama Nkechi ka m, si Mile 12. Biko, ị ka na-eji ${sayAmt(topDebtor().amount)} maka ${topDebtor().item}. Daalu.”` : 'Ọ dịghị onye a ga-echetara — onye ọ bụla akwụla ego!',
+      sales: () => `Taa ị rere ihe ruru ${sayAmt(today.sales)}.`,
+      profit: () => `Uru gị taa dị ihe ruru ${sayAmt(today.profit)}.`,
+      longest: () => debtors.length ? `${longestDebtor().name} bụ onye ji gị ụgwọ ogologo oge — ${sayAmt(longestDebtor().amount)}, ụbọchị ${longestDebtor().days} ugbua.` : 'Ọ dịghị onye ji gị ụgwọ ugbua.',
+      best: () => 'Golden Morn rere ọsọ ọsọ taa — otu 24.',
+    }},
+    english: { code: 'en-NG', name: 'English', questions: {
+      help: 'Kudi, what can you do for me?',
+      owe: 'Who owes me money?',
+      stock: 'What is running low in my shop?',
+      customers: 'How many customers did I serve today?',
+      reminder: 'Write a reminder for my biggest debtor',
+      sales: 'How much did I sell today?',
+      profit: 'What is my profit today?',
+      longest: 'Who has owed me the longest?',
+      best: 'What sold best today?',
+    }, answers: {
+      help: () => 'I can tell you who owes you, what is running low in your shop, how many customers you served today, and I can draft a payment reminder for you. Just ask me.',
+      owe: () => debtors.length ? `${topDebtor().name} owes the most — ${sayAmt(topDebtor().amount)}, ${topDebtor().days} days now. ${debtors.length} people are in your book.` : 'Nobody owes you anything right now.',
+      stock: () => 'Golden Morn is down to 3 pieces. Peak Milk has 9 left. Restock Golden Morn first — it is your fastest seller.',
+      customers: () => `You served ${today.customers} customers today. Golden Morn was the most requested.`,
+      reminder: () => debtors.length ? `Your message for ${firstName(topDebtor().name)} is ready:\n“Good afternoon ${firstName(topDebtor().name)}, this is Mama Nkechi, from Mile 12. Please, you still owe ${sayAmt(topDebtor().amount)} for ${topDebtor().item}. Thank you.”` : 'Nobody to remind — everybody has paid!',
+      sales: () => `Today you sold about ${sayAmt(today.sales)}.`,
+      profit: () => `Your profit today is about ${sayAmt(today.profit)}.`,
+      longest: () => debtors.length ? `${longestDebtor().name} has owed you the longest — ${sayAmt(longestDebtor().amount)}, ${longestDebtor().days} days now.` : 'Nobody owes you anything right now.',
+      best: () => 'Golden Morn sold best today — 24 pieces.',
+    }},
+  };
+
+  let currentLang = 'pidgin';
+
+  function addBubble(who, text, lang) {
+    const chat = document.getElementById('chat');
+    const div = document.createElement('div');
+    div.className = 'bubble ' + who;
+    div.innerHTML = `<span class="who">${who === 'user' ? 'You (voice)' : 'KudiRecords · ' + LANGS[lang].name}</span>${text}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function renderChips() {
+    const box = document.getElementById('chips');
+    box.innerHTML = '';
+    Object.entries(LANGS[currentLang].questions).forEach(([key, q]) => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = '🎤 “' + q + '”';
+      b.onclick = () => ask(key);
+      box.appendChild(b);
+    });
+  }
+
+  function ask(key) {
+    const L = LANGS[currentLang];
+    addBubble('user', L.questions[key], currentLang);
+    const answer = L.answers[key]();
+    setTimeout(() => { addBubble('bot', answer, currentLang); speak(answer, currentLang); }, 350);
+  }
+
+  document.querySelectorAll('.lang-btn:not(.period-btn)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.lang-btn:not(.period-btn)').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentLang = btn.dataset.lang;
+      renderChips();
+      updateVoiceStatus();
+    });
+  });
+  document.querySelector('.lang-btn[data-lang="pidgin"]').classList.add('active');
+
+  document.getElementById('micBtn').addEventListener('click', () => ask('help'));
+
+  // ---------- Ledger photo demo ----------
+  const preview = document.getElementById('photoPreview');
+  const extractBtn = document.getElementById('extractBtn');
+  function handlePhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+    extractBtn.style.display = 'block';
+    preview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.getElementById('snapInput').addEventListener('change', e => handlePhoto(e.target));
+  document.getElementById('photoInput').addEventListener('change', e => handlePhoto(e.target));
+  document.getElementById('snapQuick').addEventListener('click', () => {
+    document.getElementById('snapInput').click();
+  });
+  extractBtn.addEventListener('click', () => {
+    extractBtn.textContent = '⏳ Reading handwriting…';
+    setTimeout(() => {
+      extractBtn.textContent = '✨ Read my ledger';
+      const entries = [
+        { item: 'Peak Milk 400g × 6', amount: '₦15,000', type: 'cash', label: 'CASH' },
+        { item: 'Sugar 2kg — Blessing', amount: '₦2,000', type: 'credit', label: 'ON CREDIT' },
+        { item: 'Transport to Mile 12', amount: '₦1,500', type: 'cash', label: 'EXPENSE' },
+      ];
+      const box = document.getElementById('entries');
+      entries.forEach(e => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        div.innerHTML = `<span>${e.item}<span class="tag ${e.type}">${e.label}</span></span><strong>${e.amount}</strong>`;
+        box.appendChild(div);
+      });
+      const note = document.createElement('div');
+      note.className = 'entry';
+      note.innerHTML = '<span>👆 Demo entries — in production you confirm each one before it saves.</span><span class="tag new">DEMO</span>';
+      box.appendChild(note);
+    }, 900);
+  });
+
+  // ---------- Expenses / Stock / Close-shop / Statement inputs ----------
+  const cashSales = 31000, posSales = 12500;
+  let addedExpenses = [];
+  let withdrawals = 0;
+  let selectedExpCat = '🚕 Transport';
+  const totalExpenses = () => today.expenses + addedExpenses.reduce((s, e) => s + e.amount, 0);
+  const currentProfit = () => today.sales - today.cogs - totalExpenses();
+
+  document.querySelectorAll('.exp-cat').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.exp-cat').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      selectedExpCat = b.dataset.cat;
+    });
+  });
+
+  function renderExpList() {
+    const box = document.getElementById('expList');
+    box.innerHTML = addedExpenses.map(e =>
+      `<div class="entry"><span>${e.cat}${e.note ? ' — ' + e.note : ''}</span><strong>${fmt(e.amount)}</strong></div>`).join('');
+    document.getElementById('expTotal').textContent = fmt(totalExpenses());
+    document.getElementById('closeExpTotal').textContent = fmt(totalExpenses());
+    document.getElementById('todayProfitVal').textContent = fmt(currentProfit());
+    document.getElementById('expenseNote').textContent = 'after ' + fmt(totalExpenses()) + ' expenses';
+  }
+
+  document.getElementById('addExpBtn').addEventListener('click', () => {
+    const amt = parseInt(document.getElementById('expAmt').value, 10);
+    if (!amt || amt <= 0) { alert('Please enter the amount you spent.'); return; }
+    const note = document.getElementById('expNoteInput').value.trim();
+    addedExpenses.push({ cat: selectedExpCat, amount: amt, note });
+    document.getElementById('expAmt').value = '';
+    document.getElementById('expNoteInput').value = '';
+    renderExpList();
+    updateExpectedCash();
+  });
+
+  // ----- Products & stock -----
+  let products = [
+    { name: 'Golden Morn 1kg', cat: 'Foodstuff', cost: 750, sell: 1000, stock: 3, sold: 24, threshold: 5 },
+    { name: 'Peak Milk 400g', cat: 'Provisions', cost: 2100, sell: 2500, stock: 9, sold: 6, threshold: 5 },
+    { name: 'Rice 25kg bag', cat: 'Foodstuff', cost: 62000, sell: 68000, stock: 14, sold: 2, threshold: 3 },
+    { name: 'Sugar 2kg', cat: 'Foodstuff', cost: 1600, sell: 2000, stock: 18, sold: 4, threshold: 5 },
+    { name: 'Milo 400g', cat: 'Provisions', cost: 3400, sell: 4000, stock: 11, sold: 3, threshold: 5 },
+  ];
+
+  function renderProducts(filter) {
+    const q = (filter || '').toLowerCase();
+    const list = products.filter(p => p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q));
+    document.getElementById('prodList').innerHTML = list.length ? list.map(p => {
+      const i = products.indexOf(p);
+      const low = p.stock <= p.threshold;
+      return `<div class="prod-card ${low ? 'low' : ''}">
+        <div class="pname">${p.name} ${low ? '⚠️' : ''}</div>
+        <div class="pmeta">${p.cat} · Cost ${fmt(p.cost)} → Sell ${fmt(p.sell)} · Profit each ${fmt(p.sell - p.cost)}<br>
+        Sold today: <strong>${p.sold}</strong> · Remaining: <strong style="color:${low ? '#b3261e' : '#0b6b3a'}">${p.stock}</strong>${low ? ' — <strong style="color:#b3261e">restock soon!</strong>' : ''}</div>
+        <div class="prow"><span style="font-size:12.5px;color:#6b7a70;">Tap when you sell or spoil one:</span>
+          <span class="prod-actions"><button type="button" class="sell-btn" onclick="sellOne(${i})">Sold 1</button><button type="button" class="spoilt-btn" onclick="spoilOne(${i})">Spoilt −1</button></span>
+        </div>
+      </div>`;
+    }).join('') : '<p class="hint">No product matches your search.</p>';
+    const lows = products.filter(p => p.stock <= p.threshold);
+    document.getElementById('prodAlerts').innerHTML = lows.length
+      ? `<div class="alert-box">⚠️ <strong>Low stock warning:</strong> ${lows.map(p => `${p.name} — only ${p.stock} left`).join(' · ')}. Restock before they finish!</div>` : '';
+  }
+
+  function sellOne(i) {
+    if (products[i].stock > 0) { products[i].stock--; products[i].sold++; }
+    renderProducts(document.getElementById('prodSearch').value);
+  }
+  function spoilOne(i) {
+    if (products[i].stock > 0) products[i].stock--;
+    renderProducts(document.getElementById('prodSearch').value);
+  }
+
+  document.getElementById('prodSearch').addEventListener('input', e => renderProducts(e.target.value));
+
+  document.getElementById('addStockBtn').addEventListener('click', () => {
+    const name = document.getElementById('prodName').value.trim();
+    const qty = parseInt(document.getElementById('prodQty').value, 10);
+    const cost = parseInt(document.getElementById('prodCost').value, 10) || 0;
+    const sell = parseInt(document.getElementById('prodSell').value, 10) || cost;
+    const cat = document.getElementById('prodCat').value;
+    if (!name || !qty || qty <= 0) { alert('Please enter the product name and quantity bought.'); return; }
+    products.unshift({ name, cat, cost, sell, stock: qty, sold: 0, threshold: qty < 10 ? 2 : 5 });
+    document.getElementById('prodName').value = '';
+    document.getElementById('prodQty').value = '';
+    document.getElementById('prodCost').value = '';
+    document.getElementById('prodSell').value = '';
+    document.getElementById('prodSearch').value = '';
+    renderProducts('');
+  });
+
+  // ----- Close shop / cash-up -----
+  function expectedCash() {
+    const opening = parseInt(document.getElementById('openingCash').value, 10) || 0;
+    return opening + cashSales - totalExpenses() - withdrawals;
+  }
+  function updateExpectedCash() {
+    document.getElementById('expectedCash').textContent = fmt(expectedCash());
+    document.getElementById('withdrawTotal').textContent = fmt(withdrawals);
+  }
+  document.getElementById('openingCash').addEventListener('input', updateExpectedCash);
+
+  document.getElementById('takeMoneyBtn').addEventListener('click', () => {
+    const amt = parseInt(document.getElementById('withdrawAmt').value, 10);
+    if (!amt || amt <= 0) { alert('Enter the amount you took from the shop.'); return; }
+    withdrawals += amt;
+    document.getElementById('withdrawAmt').value = '';
+    updateExpectedCash();
+  });
+
+  document.getElementById('closeBtn').addEventListener('click', () => {
+    const actual = parseInt(document.getElementById('actualCash').value, 10);
+    if (isNaN(actual)) { alert('Please count the cash in your drawer and type it in.'); return; }
+    const exp = expectedCash();
+    const diff = actual - exp;
+    const box = document.getElementById('closeResult');
+    if (diff === 0) {
+      box.className = 'result-box ok';
+      box.innerHTML = `✅ <strong>Cash correct!</strong> Expected ${fmt(exp)} and you counted ${fmt(actual)}. Nothing missing. Shop fit close in peace. 🌙`;
+    } else if (diff < 0) {
+      box.className = 'result-box short';
+      box.innerHTML = `⚠️ <strong>Shortage of ${fmt(Math.abs(diff))}.</strong> Expected ${fmt(exp)}, counted ${fmt(actual)}. Check well-well tonight — mistake, wrong change, or money taken without recording?`;
+    } else {
+      box.className = 'result-box extra';
+      box.innerHTML = `ℹ️ <strong>Extra ${fmt(diff)} counted.</strong> Expected ${fmt(exp)}, counted ${fmt(actual)}. Maybe an expense was not recorded, or POS cash entered the drawer.`;
+    }
+    const lows = products.filter(p => p.stock <= p.threshold);
+    document.getElementById('eveningSummary').innerHTML = `
+      <div class="bubble bot" style="margin-top:12px; max-width:100%;">
+        <span class="who">Your evening WhatsApp summary</span>
+        🌙 Good evening Mama Nkechi!<br>
+        Sales today: ${fmt(today.sales)} · Profit: ${fmt(currentProfit())}<br>
+        Drawer cash counted: ${fmt(actual)} (expected ${fmt(exp)})<br>
+        Still owing you: ${debtors.length} people, ${fmt(totalDebt())}<br>
+        ${lows.length ? '⚠️ Restock: ' + lows.map(p => p.name).join(', ') : '✅ No urgent low-stock items.'}
+      </div>`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // ----- Statement period picker -----
+  let currentPeriod = 'm3';
+  const periodData = {
+    m1: { label: 'Last 1 month (Nov 2026)', sales: 208500, cash: 164000, credit: 44500, exp: 24800, profit: 81300 },
+    m3: { label: 'Last 3 months (Jul – Sep 2026)', sales: 624000, cash: 492000, credit: 132000, exp: 74200, profit: 243900 },
+    m6: { label: 'Last 6 months (Jul – Dec 2026)', sales: 1248500, cash: 986000, credit: 262500, exp: 148200, profit: 486300 },
+  };
+  document.querySelectorAll('.period-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.period-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      currentPeriod = b.dataset.period;
+      document.getElementById('customDates').style.display = currentPeriod === 'custom' ? 'block' : 'none';
+    });
+  });
+
+  document.getElementById('stmtBtn').addEventListener('click', () => {
+    let d;
+    if (currentPeriod === 'custom') {
+      const s = document.getElementById('startDate').value, e = document.getElementById('endDate').value;
+      let months = 3;
+      if (s && e) {
+        const diff = (new Date(e) - new Date(s)) / (1000 * 60 * 60 * 24 * 30);
+        months = Math.min(12, Math.max(1, Math.round(diff) || 1));
+      }
+      const base = periodData.m1;
+      d = { label: `Custom period: ${s || '…'} to ${e || '…'}`,
+        sales: base.sales * months, cash: base.cash * months, credit: base.credit * months,
+        exp: base.exp * months, profit: base.profit * months };
+    } else {
+      d = periodData[currentPeriod];
+    }
+    document.getElementById('stmtPeriod').textContent = d.label;
+    document.getElementById('stSales').textContent = fmt(d.sales);
+    document.getElementById('stCash').textContent = fmt(d.cash);
+    document.getElementById('stCredit').textContent = fmt(d.credit);
+    document.getElementById('stExp').textContent = fmt(d.exp);
+    document.getElementById('stProfit').textContent = fmt(d.profit);
+    const st = document.getElementById('statement');
+    st.style.display = 'block';
+    st.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  renderExpList();
+  renderProducts('');
+  updateExpectedCash();
+
+  renderDebtors();
+  renderChips();
+  loadVoices();
+  updateVoiceStatus();
+  // No auto welcome bubble — the question chips themselves show what Kudi can do.
+</script>
+</body>
+</html>
