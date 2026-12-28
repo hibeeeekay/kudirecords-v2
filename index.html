@@ -8,7 +8,14 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #eef3ee; color: #1c2420; }
   .phone { max-width: 480px; margin: 0 auto; background: #f7faf7; min-height: 100vh; box-shadow: 0 0 24px rgba(0,0,0,.08); }
-  header { background: #0b6b3a; color: #fff; padding: 18px 20px 14px; }
+  header { background: #0b6b3a; color: #fff; padding: 18px 20px 14px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .hamb-btn { background: transparent; color: #fff; font-size: 27px; line-height: 1; padding: 6px 10px; border-radius: 10px; }
+  .hamb-btn:active { background: rgba(255,255,255,.18); }
+  .nav-panel { display: none; position: absolute; top: calc(100% + 8px); right: 12px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); width: 252px; padding: 10px; z-index: 60; }
+  .nav-panel.open { display: block; }
+  .nav-panel .nav-title { font-size: 11.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #6b7a70; padding: 6px 12px 4px; }
+  .nav-panel a { display: block; padding: 12px; color: #0b5130; text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 10px; }
+  .nav-panel a:active { background: #eef6ef; }
   header .brand { font-size: 24px; font-weight: 800; letter-spacing: .2px; }
   header .brand span { color: #ffc53d; }
   header .sub { font-size: 13px; opacity: .9; margin-top: 2px; }
@@ -115,12 +122,29 @@
 <body>
 <div class="phone">
   <header>
-    <div class="brand">Kudi<span>Records</span></div>
-    <div class="sub">Mama Nkechi's provision shop · Mile 12, Lagos</div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <div class="brand">Kudi<span>Records</span></div>
+        <div class="sub">Mama Nkechi's provision shop · Mile 12, Lagos</div>
+      </div>
+      <button type="button" class="hamb-btn" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+    <nav class="nav-panel" id="navPanel">
+      <div class="nav-title">Go to section</div>
+      <a href="#todaySection">🏠 Today at a glance</a>
+      <a href="#debtorsSection">🤝 Who owes you</a>
+      <a href="#askSection">🎤 Ask Kudi (voice)</a>
+      <a href="#snapSection">📸 Snap ledger</a>
+      <a href="#expensesSection">💸 Expenses</a>
+      <a href="#stockSection">📦 Products &amp; stock</a>
+      <a href="#closeSection">🌙 Close shop (cash count)</a>
+      <a href="#statementSection">📄 Bank statement</a>
+      <a href="#pricingSection">💰 Pricing</a>
+    </nav>
   </header>
   <div class="demo-banner">DEMO v2 — sample data, built for pilot testing</div>
 
-  <section>
+  <section id="todaySection">
     <h2>Today at a glance</h2>
     <div class="cards">
       <div class="card"><div class="label">Sales today</div><div class="value green">₦48,500</div><div class="note">23 transactions</div></div>
@@ -136,14 +160,14 @@
     </div>
   </section>
 
-  <section>
+  <section id="debtorsSection">
     <h2>Who owes you money?</h2>
     <div id="debtorList"></div>
     <div id="reminderBox"></div>
     <p class="hint">In the real app this list fills itself from your ledger photos. Tap “Mark paid” to see the totals — and the voice answers — update.</p>
   </section>
 
-  <section>
+  <section id="askSection">
     <h2>Ask Kudi — by voice, in your language</h2>
     <div class="lang-row">
       <button class="lang-btn" data-lang="pidgin">🇳🇬 Pidgin</button>
@@ -159,7 +183,7 @@
     <div class="chat" id="chat"></div>
   </section>
 
-  <section>
+  <section id="snapSection">
     <h2>Snap your ledger page 📸</h2>
     <div class="upload-box">
       <p><strong>No typing.</strong> Just snap your ledger page — KudiRecords reads the handwriting for you, then you confirm before anything saves.</p>
@@ -249,7 +273,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="statementSection">
     <h2>Statement for bank or cooperative 📄</h2>
     <p class="hint" style="margin-bottom:12px;">Available <strong>anytime</strong> — not only every 3 months. Choose a period (or pick your own dates), press generate, and get a neat document you can print or send on WhatsApp. It is built from your confirmed sales records only.</p>
     <div class="lang-row">
@@ -280,7 +304,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="pricingSection">
     <h2>Simple pricing, like sachet water</h2>
     <div class="price-row">
       <div class="price"><div class="plan">Daily</div><div class="amt">₦100</div><div class="per">per day</div><div class="save">Pay only when you trade</div></div>
@@ -611,6 +635,29 @@
   document.querySelector('.lang-btn[data-lang="pidgin"]').classList.add('active');
 
   document.getElementById('micBtn').addEventListener('click', () => ask('help'));
+
+  // ---------- Hamburger menu ----------
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const navPanel = document.getElementById('navPanel');
+  hamburgerBtn.addEventListener('click', () => {
+    const open = navPanel.classList.toggle('open');
+    hamburgerBtn.textContent = open ? '✕' : '☰';
+    hamburgerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  navPanel.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      navPanel.classList.remove('open');
+      hamburgerBtn.textContent = '☰';
+      hamburgerBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('header')) {
+      navPanel.classList.remove('open');
+      hamburgerBtn.textContent = '☰';
+      hamburgerBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   // ---------- Ledger photo demo ----------
   const preview = document.getElementById('photoPreview');
